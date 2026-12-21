@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stellar-escrow-guard · Live Verifier · NullTrace Labs</title>
+<meta name="description" content="Live on-chain verifier for milestone escrows, claimable balances and atomic split payouts on Stellar. Talks directly to Horizon from your browser.">
+<style>
+:root{--bg:#0b0f17;--panel:#121927;--panel2:#182235;--line:#243049;--txt:#e6ebf5;--mut:#8b98b3;--acc:#7c9cff;--ok:#3ddc97;--bad:#ff6b6b;--warn:#ffcc66}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 80% -10%,#1a2550 0,transparent 60%),var(--bg);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+header{max-width:1080px;margin:0 auto;padding:34px 20px 8px}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+.sub{color:var(--mut);margin:6px 0 0;max-width:780px}
+main{max-width:1080px;margin:0 auto;padding:12px 20px 60px;display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.card h2{margin:0 0 4px;font-size:17px}
+.card p.hint{margin:0 0 12px;color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=text]{flex:1;min-width:240px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font:inherit}
+button,.btn{background:var(--acc);color:#0b0f17;border:0;border-radius:10px;padding:10px 14px;font-weight:600;cursor:pointer;font:inherit;font-weight:600}
+button.ghost{background:transparent;color:var(--acc);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:wait}
+select{background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px}
+.badge{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;border:1px solid}
+.ok{color:var(--ok);border-color:#1f6d4d;background:#0f2a21}
+.bad{color:var(--bad);border-color:#7a2f2f;background:#2a1414}
+.warn{color:var(--warn);border-color:#7a5f1f;background:#2a2210}
+.pend{color:var(--mut);border-color:var(--line)}
+.step{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+.step:first-child{border-top:0}
+.step .id{color:var(--mut);font-weight:700}
+.step .t{font-weight:600}
+.step .n{color:var(--mut);font-size:12.5px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:8px 0}
+.kv div:nth-child(odd){color:var(--mut)}
+.out{margin-top:14px;display:grid;gap:10px}
+.box{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.box h3{margin:0 0 6px;font-size:14px}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--mut);font-weight:500;font-size:12.5px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-size:13px}
+@media(max-width:640px){.step{grid-template-columns:1fr}.kv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>stellar<span>-escrow-guard</span> · live verifier</h1>
+  <p class="sub">Trustless milestone escrow and atomic split payouts built from native Stellar primitives: Claimable Balances with time predicates, sponsored reserves, 2-of-3 multisig and SHA-256 memo proofs. This page talks straight to Horizon from your browser; nothing here is mocked. <a href="https://github.com/infosnackandscratch-lab/stellar-escrow-guard">Source</a> · MIT · NullTrace Labs</p>
+</header>
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><h2>Verified on-chain receipts</h2><p class="hint" id="recMeta">Loading receipts…</p></div>
+      <div class="row"><button class="ghost" id="reverify">Re-verify all live</button></div>
+    </div>
+    <div id="steps"></div>
+  </section>
+
+  <section class="card">
+    <h2>Inspect anything on Stellar</h2>
+    <p class="hint">Paste a transaction hash (64 hex), a claimable balance ID (72 hex) or an account (G…). Pick the network.</p>
+    <div class="row">
+      <select id="net"><option value="testnet">Testnet</option><option value="mainnet">Mainnet</option></select>
+      <input type="text" id="q" placeholder="tx hash · claimable balance id · G… account" spellcheck="false" autocomplete="off">
+      <button id="go">Inspect</button>
+    </div>
+    <div class="row" id="chips" style="margin-top:10px"></div>
+    <div class="out" id="out"></div>
+  </section>
+
+  <section class="card">
+    <h2>Verify a deliverable against its on-chain hash</h2>
+    <p class="hint">The payout transaction carries <code>SHA-256(deliverable)</code> as MEMO_HASH. Your file is hashed locally in the browser and never uploaded.</p>
+    <div class="row">
+      <input type="text" id="vtx" placeholder="payout tx hash" spellcheck="false">
+      <input type="file" id="vfile">
+      <button id="vsample" class="ghost">Use sample deliverable</button>
+    </div>
+    <div class="out" id="vout"></div>
+  </section>
+
+  <section class="card">
+    <h2>Participants in the live demo</h2>
+    <p class="hint">Fresh Friendbot-funded testnet accounts. Only public keys are published.</p>
+    <div id="accts"></div>
+  </section>
+</main>
+<footer>Testnet is reset by the Stellar Development Foundation from time to time; if a hash ever shows "not found", the network was reset. Re-run <code>npm run demo:testnet</code> to regenerate fresh receipts. © NullTrace Labs, MIT.</footer>
+
+<script>
+"use strict";
+const NETS = {
+  testnet: { h: "https://horizon-testnet.stellar.org", x: "https://stellar.expert/explorer/testnet" },
+  mainnet: { h: "https://horizon.stellar.org", x: "https://stellar.expert/explorer/public" },
+};
+let net = "testnet";
+const $ = (id) => document.getElementById(id);
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === "class") e.className = v; else if (k === "href") { e.href = v; e.target = "_blank"; e.rel = "noopener"; } else e.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+const badge = (cls, txt) => h("span", { class: "badge " + cls }, txt);
+const short = (s) => s.length > 20 ? s.slice(0, 8) + "…" + s.slice(-8) : s;
+const hexOfB64 = (b64) => Array.from(atob(b64), (c) => c.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+async function sha256hex(buf) {
+  const d = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(d), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function hz(path, base = NETS[net].h) {
+  const r = await fetch(base + path, { headers: { Accept: "application/json" } });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("Horizon " + r.status);
+  return r.json();
+}
+const kv = (rows) => h("div", { class: "kv" }, rows.flatMap(([k, v]) => [h("div", {}, k), h("div", {}, v)]));
+const txLink = (hash, n = net) => h("a", { href: NETS[n].x + "/tx/" + hash }, "stellar.expert ↗");
+const accLink = (a, n = net) => h("a", { href: NETS[n].x + "/account/" + a, class: "mono" }, short(a));
+
+function predText(p) {
+  if (p.and) return "(" + p.and.map(predText).join(" AND ") + ")";
+  if (p.or) return "(" + p.or.map(predText).join(" OR ") + ")";
+  if (p.not) return "NOT " + predText(p.not);
+  if (p.abs_before) return "ledger time < " + p.abs_before;
+  if (p.rel_before) return "within " + p.rel_before + "s of creation";
+  return "unconditional";
+}
+function evalPred(p, now, created) {
+  if (p.and) return p.and.every((x) => evalPred(x, now, created));
+  if (p.or) return p.or.some((x) => evalPred(x, now, created));
+  if (p.not) return !evalPred(p.not, now, created);
+  if (p.abs_before_epoch !== undefined) return now < Number(p.abs_before_epoch);
+  if (p.abs_before) return now < Date.parse(p.abs_before) / 1000;
+  if (p.rel_before) return now < created + Number(p.rel_before);
+  return true;
+}
+
+function opRow(o) {
+  const asset = (a, c) => (a === "native" ? "XLM" : c || a);
+  switch (o.type) {
+    case "payment": return h("tr", {}, h("td", {}, "payment"), h("td", {}, o.amount + " " + asset(o.asset_type, o.asset_code)), h("td", {}, accLink(o.from), " → ", accLink(o.to)));
+    case "create_claimable_balance": return h("tr", {}, h("td", {}, "create claimable balance"), h("td", {}, o.amount + " " + asset(o.asset)), h("td", {}, o.claimants.map((c) => h("div", {}, accLink(c.destination), " · ", h("code", {}, predText(c.predicate))))));
+    case "claim_claimable_balance": return h("tr", {}, h("td", {}, "claim claimable balance"), h("td", {}, accLink(o.claimant)), h("td", {}, h("code", {}, o.balance_id)));
+    case "create_account": return h("tr", {}, h("td", {}, "create account"), h("td", {}, o.starting_balance + " XLM"), h("td", {}, accLink(o.account)));
+    case "set_options": {
+      const bits = [];
+      if (o.signer_key) bits.push("signer " + short(o.signer_key) + " weight " + o.signer_weight);
+      if (o.master_key_weight !== undefined) bits.push("master weight " + o.master_key_weight);
+      if (o.low_threshold !== undefined) bits.push("thresholds " + [o.low_threshold, o.med_threshold, o.high_threshold].join("/"));
+      return h("tr", {}, h("td", {}, "set options"), h("td", {}, bits.join(" · ")), h("td", {}, accLink(o.source_account)));
+    }
+    case "begin_sponsoring_future_reserves": return h("tr", {}, h("td", {}, "begin sponsoring"), h("td", {}, "sponsor " + short(o.source_account)), h("td", {}, "sponsored " + short(o.sponsored_id)));
+    case "end_sponsoring_future_reserves": return h("tr", {}, h("td", {}, "end sponsoring"), h("td", {}, ""), h("td", {}, accLink(o.source_account)));
+    default: return h("tr", {}, h("td", {}, o.type.replace(/_/g, " ")), h("td", {}, ""), h("td", {}, accLink(o.source_account)));
+  }
+}
+
+async function renderTx(hash, n) {
+  const tx = await hz("/transactions/" + hash);
+  if (!tx) return [h("div", { class: "box" }, badge("bad", "not found"), " This hash does not exist on ", n, " (wrong network, or testnet was reset).")];
+  const ops = (await hz("/transactions/" + hash + "/operations?limit=200"))._embedded.records;
+  const memo = tx.memo_type === "hash" ? hexOfB64(tx.memo) : tx.memo_type === "none" ? "none" : tx.memo_type + ": " + tx.memo;
+  return [
+    h("div", { class: "box" },
+      h("h3", {}, "Transaction ", tx.successful ? badge("ok", "successful") : badge("bad", "failed on-chain (protocol refused the operation)")),
+      kv([["hash", h("code", {}, tx.hash)], ["ledger", String(tx.ledger)], ["closed", tx.created_at], ["source", accLink(tx.source_account)], ["fee charged", tx.fee_charged + " stroops"], ["memo", h("code", {}, memo)], ["explorer", txLink(tx.hash)], ["Horizon JSON", h("a", { href: NETS[n].h + "/transactions/" + tx.hash }, "raw ↗")]])),
+    h("div", { class: "box" }, h("h3", {}, "Operations (" + ops.length + ")"), h("table", {}, h("tr", {}, h("th", {}, "type"), h("th", {}, "detail"), h("th", {}, "parties")), ops.map(opRow))),
+  ];
+}
+async function renderBalance(id) {
+  const cb = await hz("/claimable_balances/" + id);
+  if (!cb) return [h("div", { class: "box" }, badge("warn", "consumed or unknown"), " A claimable balance disappears when it is claimed or refunded. Look up its claim/refund transaction above to see who received it.")];
+  const now = Date.now() / 1000, created = Date.parse(cb.last_modified_time) / 1000;
+  return [h("div", { class: "box" }, h("h3", {}, "Claimable balance (escrow) ", badge("ok", "locked")),
+    kv([["id", h("code", {}, cb.id)], ["amount", cb.amount + " " + (cb.asset === "native" ? "XLM" : cb.asset)], ["sponsor", accLink(cb.sponsor)]]),
+    h("table", {}, h("tr", {}, h("th", {}, "claimant"), h("th", {}, "condition"), h("th", {}, "claimable now?")),
+      cb.claimants.map((c) => h("tr", {}, h("td", {}, accLink(c.destination)), h("td", {}, h("code", {}, predText(c.predicate))), h("td", {}, evalPred(c.predicate, now, created) ? badge("ok", "yes") : badge("pend", "no"))))))];
+}
+async function renderAccount(id) {
+  const a = await hz("/accounts/" + id);
+  if (!a) return [h("div", { class: "box" }, badge("bad", "not found"), " No such account on this network.")];
+  const t = a.thresholds;
+  return [h("div", { class: "box" }, h("h3", {}, "Account"),
+    kv([["id", h("code", {}, a.id)], ["balances", a.balances.map((b) => h("div", {}, b.balance + " " + (b.asset_type === "native" ? "XLM" : b.asset_code)))], ["thresholds", "low " + t.low_threshold + " / med " + t.med_threshold + " / high " + t.high_threshold], ["reserves sponsored by", a.sponsor ? accLink(a.sponsor) : "self"], ["explorer", h("a", { href: NETS[net].x + "/account/" + a.id }, "stellar.expert ↗")]]),
+    h("table", {}, h("tr", {}, h("th", {}, "signer"), h("th", {}, "weight")), a.signers.map((s) => h("tr", {}, h("td", {}, h("code", {}, short(s.key))), h("td", {}, String(s.weight))))))];
+}
+async function inspect(q) {
+  const out = $("out");
+  q = q.trim();
+  out.replaceChildren(h("div", { class: "box" }, "Querying Horizon…"));
+  try {
+    let nodes;
+    if (/^[0-9a-fA-F]{64}$/.test(q)) nodes = await renderTx(q.toLowerCase(), net);
+    else if (/^[0-9a-fA-F]{72}$/.test(q)) nodes = await renderBalance(q.toLowerCase());
+    else if (/^G[A-Z2-7]{55}$/.test(q)) nodes = await renderAccount(q);
+    else nodes = [h("div", { class: "box" }, badge("warn", "unrecognised"), " Enter a 64-hex tx hash, 72-hex claimable balance id, or a G… account.")];
+    out.replaceChildren(...nodes);
+  } catch (e) { out.replaceChildren(h("div", { class: "box" }, badge("bad", "error"), " " + e.message)); }
+}
+
+let receipts = null;
+async function verifyStep(s, badgeEl, noteEl) {
+  badgeEl.replaceChildren(badge("pend", "checking…"));
+  try {
+    const t = await hz("/transactions/" + s.hash, receipts.horizon);
+    if (!t) { badgeEl.replaceChildren(badge("bad", "404 not found")); return false; }
+    const good = t.successful === (s.expected === "success");
+    badgeEl.replaceChildren(badge(good ? "ok" : "bad", (good ? "✓ HTTP 200 · " : "✗ unexpected · ") + "ledger " + t.ledger), " ");
+    noteEl.textContent = t.created_at;
+    return good;
+  } catch (e) { badgeEl.replaceChildren(badge("bad", e.message)); return false; }
+}
+async function verifyAll() {
+  const rows = Array.from(document.querySelectorAll("[data-step]"));
+  const res = await Promise.all(rows.map((r) => verifyStep(receipts.steps[+r.dataset.step], r.querySelector(".vb"), r.querySelector(".vt"))));
+  $("recMeta").replaceChildren(res.every(Boolean) ? badge("ok", "✓ " + res.length + "/" + res.length + " transactions confirmed live on Horizon testnet just now") : badge("bad", res.filter(Boolean).length + "/" + res.length + " confirmed"), " Generated " + receipts.generatedAt + ".");
+}
+async function loadReceipts() {
+  try {
+    receipts = await (await fetch("receipts.json", { cache: "no-cache" })).json();
+  } catch (e) { $("recMeta").textContent = "Could not load receipts.json: " + e.message; return; }
+  const box = $("steps");
+  receipts.steps.forEach((s, i) => {
+    const vb = h("div", { class: "vb" }), vt = h("div", { class: "n vt" });
+    box.append(h("div", { class: "step", "data-step": String(i) },
+      h("div", { class: "id" }, s.id),
+      h("div", {}, h("div", { class: "t" }, s.title), h("div", { class: "n" }, s.note), h("div", { class: "n" }, h("code", {}, s.hash)),
+        h("div", { class: "row", style: "margin-top:6px" }, h("a", { href: s.explorerUrl }, "stellar.expert ↗"), " · ", h("a", { href: "#", "data-inspect": s.hash }, "inspect here ↓"))),
+      h("div", {}, s.expected === "success" ? badge("ok", "executed") : badge("warn", "refused by protocol"), h("div", { style: "margin-top:6px" }, vb, vt))));
+  });
+  const a = receipts.accounts;
+  $("accts").replaceChildren(h("table", {}, Object.entries(a).map(([k, v]) => h("tr", {}, h("td", {}, k), h("td", {}, h("a", { href: receipts.accountLinks[k], class: "mono" }, v))))));
+  const chip = (label, val) => h("button", { class: "ghost", onclick: "void 0" }, label);
+  const chips = [["Open escrow (claimable balance)", receipts.escrows.open && receipts.escrows.open.balanceId], ["Payout tx (85/10/5 split)", receipts.vault.payoutTx], ["Vault account (2-of-3, sponsored)", receipts.accounts.vault], ["Refund tx", receipts.escrows.refund.refundTx]];
+  for (const [label, val] of chips) { if (!val) continue; const b = chip(label); b.onclick = () => { $("q").value = val; net = "testnet"; $("net").value = "testnet"; inspect(val); }; $("chips").append(b); }
+  $("vtx").value = receipts.vault.payoutTx;
+  $("q").value = receipts.vault.payoutTx;
+  verifyAll();
+  inspect(receipts.vault.payoutTx);
+}
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-inspect]");
+  if (t) { e.preventDefault(); $("q").value = t.dataset.inspect; net = "testnet"; $("net").value = "testnet"; inspect(t.dataset.inspect); $("out").scrollIntoView({ behavior: "smooth" }); }
+});
+$("go").onclick = () => inspect($("q").value);
+$("q").addEventListener("keydown", (e) => { if (e.key === "Enter") inspect($("q").value); });
+$("net").onchange = (e) => { net = e.target.value; };
+$("reverify").onclick = verifyAll;
+
+async function verifyFile(buf) {
+  const out = $("vout"), txh = $("vtx").value.trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(txh)) { out.replaceChildren(h("div", { class: "box" }, badge("warn", "enter a tx hash first"))); return; }
+  try {
+    const tx = await hz("/transactions/" + txh);
+    if (!tx) { out.replaceChildren(h("div", { class: "box" }, badge("bad", "tx not found on " + net))); return; }
+    const memo = tx.memo_type === "hash" ? hexOfB64(tx.memo) : null;
+    const fileHash = await sha256hex(buf);
+    const match = memo === fileHash;
+    out.replaceChildren(h("div", { class: "box" }, match ? badge("ok", "✓ MATCH: this exact file is what was paid for") : badge("bad", "✗ NO MATCH: file differs from the on-chain hash"),
+      kv([["file SHA-256", h("code", {}, fileHash)], ["on-chain MEMO_HASH", h("code", {}, memo || "(tx has no hash memo)")]])));
+  } catch (e) { out.replaceChildren(h("div", { class: "box" }, badge("bad", "error"), " " + e.message)); }
+}
+$("vfile").onchange = async (e) => { const f = e.target.files[0]; if (f) verifyFile(await f.arrayBuffer()); };
+$("vsample").onclick = async () => { verifyFile(await (await fetch("sample-deliverable.txt")).arrayBuffer()); };
+loadReceipts();
+</script>
+</body>
+</html>

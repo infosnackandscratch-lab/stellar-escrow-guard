@@ -1,0 +1,55 @@
+{
+  "name": "stellar-escrow-guard",
+  "version": "0.1.0",
+  "description": "Programmable milestone escrow and atomic split-payout SDK + CLI + live verifier for Stellar, built on native Claimable Balances, sponsored reserves and multisig.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "escrow-guard": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run test/unit",
+    "test:live": "vitest run test/live --testTimeout=180000",
+    "demo:testnet": "tsx scripts/demo-testnet.ts",
+    "render:readme": "tsx scripts/render-readme.ts",
+    "verify:receipts": "tsx scripts/verify-receipts.ts",
+    "cli": "tsx src/cli.ts"
+  },
+  "keywords": [
+    "stellar",
+    "escrow",
+    "claimable-balance",
+    "soroban",
+    "payments",
+    "multisig",
+    "sponsored-reserves"
+  ],
+  "author": "NullTrace Labs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/infosnackandscratch-lab/stellar-escrow-guard.git"
+  },
+  "homepage": "https://infosnackandscratch-lab.github.io/stellar-escrow-guard/",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "^17.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

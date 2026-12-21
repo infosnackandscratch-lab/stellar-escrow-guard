@@ -1,0 +1,246 @@
+{
+  "network": "stellar-testnet",
+  "horizon": "https://horizon-testnet.stellar.org",
+  "generatedAt": "2026-12-21T16:44:27.949Z",
+  "note": "Public keys and transaction hashes only. Secret keys are generated in memory and never written anywhere.",
+  "accounts": {
+    "client": "GCRUXX52R6CMKIZZBU6E2AQ6NH5KQR2SBP3EAQ3ZZ5UXHZMDHNZUPLML",
+    "freelancer": "GCGVCCGBMHERAKDAT5DORRNUCPY5ZRRLEOR2C2BPIYQFY4IBATTCLQOU",
+    "arbiter": "GBC4DQTBTJEHIUF62ZZEBRHCA7LKVPQKB3OC6HH2BT7OAJXEHEZ2FBND",
+    "contributor": "GDRSJQFHCOAQ72JFKROWA7UQIDIZ76MSEXO22SRGUE6DT7L3XOEZ7YF4",
+    "treasury": "GCK2VB633AXEVCRK5O6WGWPIIV4TFYMVQDYW7RM7LIQ2UMMGVGKW6F4E",
+    "vault": "GAPVOJ4OKQ2K4E44S2YQO6IZNFKH3PXCY2PARVI4FGQM34JA6NP7GQ2U"
+  },
+  "accountLinks": {
+    "client": "https://stellar.expert/explorer/testnet/account/GCRUXX52R6CMKIZZBU6E2AQ6NH5KQR2SBP3EAQ3ZZ5UXHZMDHNZUPLML",
+    "freelancer": "https://stellar.expert/explorer/testnet/account/GCGVCCGBMHERAKDAT5DORRNUCPY5ZRRLEOR2C2BPIYQFY4IBATTCLQOU",
+    "arbiter": "https://stellar.expert/explorer/testnet/account/GBC4DQTBTJEHIUF62ZZEBRHCA7LKVPQKB3OC6HH2BT7OAJXEHEZ2FBND",
+    "contributor": "https://stellar.expert/explorer/testnet/account/GDRSJQFHCOAQ72JFKROWA7UQIDIZ76MSEXO22SRGUE6DT7L3XOEZ7YF4",
+    "treasury": "https://stellar.expert/explorer/testnet/account/GCK2VB633AXEVCRK5O6WGWPIIV4TFYMVQDYW7RM7LIQ2UMMGVGKW6F4E",
+    "vault": "https://stellar.expert/explorer/testnet/account/GAPVOJ4OKQ2K4E44S2YQO6IZNFKH3PXCY2PARVI4FGQM34JA6NP7GQ2U"
+  },
+  "escrows": {
+    "release": {
+      "balanceId": "00000000e594dcc38692f809bbd151f35157e8ce2ca4f77687502ddade4e9e73d98807f5",
+      "createTx": "d803dc2f925c7b75dd7c411069ca10a26d3a4b4b7ac94d79801c3f6cf0a60316",
+      "claimTx": "b73b63496c1705255dbefedca33dfe807b248a37c34db4c56f4f98ca1b490ac1",
+      "amount": "250.0000000"
+    },
+    "open": {
+      "balanceId": "00000000943ce0b2fca00320b2f27867a02033dd3e021c8a8916fb617870373b3d73cb19",
+      "createTx": "4f4e6c887152adc68da6f0126654c1d0c555e842488fb1481c4267446d50b5fe",
+      "deadlineUnix": 1800463463,
+      "amount": "75.0000000"
+    },
+    "refund": {
+      "balanceId": "00000000048f1427a3e443f64f54c9fc965c6050d84d719959df530ce496a45c3a4e9ad5",
+      "createTx": "06fb7ff64df2de4302bb19c51cb603e21c0bd266b6e73555eff05dfcb6e7b1e1",
+      "refundTx": "4fedb9b3315c2a22c086af146371015552aaf3a4b0db275ec856856f54eb0541",
+      "deadlineUnix": 1797871437,
+      "amount": "100.0000000"
+    }
+  },
+  "vault": {
+    "setupTx": "ae6223add173976791469f4e4eee9de50c3da170a610c48e45fc65a93e2ba77b",
+    "payoutTx": "4300ae076101abc272d9443575a2c8852b2e0d300ed55b96f8e7284f2b2bc0c4",
+    "amount": "1234.5678901",
+    "balanceAfter": "0.0000000",
+    "payouts": [
+      {
+        "account": "GCGVCCGBMHERAKDAT5DORRNUCPY5ZRRLEOR2C2BPIYQFY4IBATTCLQOU",
+        "label": "creator (freelancer)",
+        "bps": 8500,
+        "amount": "1049.3827066"
+      },
+      {
+        "account": "GDRSJQFHCOAQ72JFKROWA7UQIDIZ76MSEXO22SRGUE6DT7L3XOEZ7YF4",
+        "label": "contributor",
+        "bps": 1000,
+        "amount": "123.4567890"
+      },
+      {
+        "account": "GCK2VB633AXEVCRK5O6WGWPIIV4TFYMVQDYW7RM7LIQ2UMMGVGKW6F4E",
+        "label": "treasury",
+        "bps": 500,
+        "amount": "61.7283945"
+      }
+    ]
+  },
+  "deliverable": {
+    "file": "docs/sample-deliverable.txt",
+    "sha256": "6f6d272322fd3b752f5ae5941a5b96ceeb1c8cbf60b00d56902c84aebf54da86",
+    "memoOfTx": "4300ae076101abc272d9443575a2c8852b2e0d300ed55b96f8e7284f2b2bc0c4"
+  },
+  "balancesBeforeAfter": {
+    "client": {
+      "before": "10000.0000000",
+      "after": "8515.4319599"
+    },
+    "freelancer": {
+      "before": "10000.0000000",
+      "after": "11299.3826866"
+    },
+    "arbiter": {
+      "before": "10000.0000000",
+      "after": "10000.0000000"
+    },
+    "contributor": {
+      "before": "10000.0000000",
+      "after": "10123.4567890"
+    },
+    "treasury": {
+      "before": "10000.0000000",
+      "after": "10061.7283945"
+    }
+  },
+  "steps": [
+    {
+      "id": "fund-client",
+      "title": "Friendbot funds client",
+      "hash": "7d523fcbe5872cf90d516691bcd2955bbdd7f08b63e7527b3973083f39ac3909",
+      "expected": "success",
+      "successful": true,
+      "note": "10,000 testnet XLM",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/7d523fcbe5872cf90d516691bcd2955bbdd7f08b63e7527b3973083f39ac3909",
+      "ledger": 6369541
+    },
+    {
+      "id": "fund-freelancer",
+      "title": "Friendbot funds freelancer",
+      "hash": "ec5056337f3009b05bea52ed6638906144f8a3b2e4d5f940e7494d25b1d204e4",
+      "expected": "success",
+      "successful": true,
+      "note": "10,000 testnet XLM",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/ec5056337f3009b05bea52ed6638906144f8a3b2e4d5f940e7494d25b1d204e4",
+      "ledger": 6369542
+    },
+    {
+      "id": "fund-arbiter",
+      "title": "Friendbot funds arbiter",
+      "hash": "5a4fd20c107b75ac3f723047a89a1e7a44c3b34057922299fead6e7c3fe76fbb",
+      "expected": "success",
+      "successful": true,
+      "note": "10,000 testnet XLM",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/5a4fd20c107b75ac3f723047a89a1e7a44c3b34057922299fead6e7c3fe76fbb",
+      "ledger": 6369543
+    },
+    {
+      "id": "fund-contributor",
+      "title": "Friendbot funds contributor",
+      "hash": "d464c8320756abc0640efcc0e098563a2a3918a77807c3eda376973468cc3856",
+      "expected": "success",
+      "successful": true,
+      "note": "10,000 testnet XLM",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/d464c8320756abc0640efcc0e098563a2a3918a77807c3eda376973468cc3856",
+      "ledger": 6369544
+    },
+    {
+      "id": "fund-treasury",
+      "title": "Friendbot funds treasury",
+      "hash": "502deb8feefb6f4030f23ff8e93d39058e713da0bc6144ce98e7e52d0c1b1ced",
+      "expected": "success",
+      "successful": true,
+      "note": "10,000 testnet XLM",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/502deb8feefb6f4030f23ff8e93d39058e713da0bc6144ce98e7e52d0c1b1ced",
+      "ledger": 6369545
+    },
+    {
+      "id": "A1",
+      "title": "Client locks 250 XLM in escrow (freelancer window 1h, then client refund)",
+      "hash": "d803dc2f925c7b75dd7c411069ca10a26d3a4b4b7ac94d79801c3f6cf0a60316",
+      "ledger": 6369546,
+      "expected": "success",
+      "successful": true,
+      "note": "CreateClaimableBalance, MEMO_HASH = SHA-256 of the escrow terms",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/d803dc2f925c7b75dd7c411069ca10a26d3a4b4b7ac94d79801c3f6cf0a60316"
+    },
+    {
+      "id": "A2",
+      "title": "Freelancer claims the 250 XLM before the deadline",
+      "hash": "b73b63496c1705255dbefedca33dfe807b248a37c34db4c56f4f98ca1b490ac1",
+      "ledger": 6369547,
+      "expected": "success",
+      "successful": true,
+      "note": "ClaimClaimableBalance by the freelancer inside the window",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/b73b63496c1705255dbefedca33dfe807b248a37c34db4c56f4f98ca1b490ac1"
+    },
+    {
+      "id": "B1",
+      "title": "Client locks 100 XLM (freelancer window 45s)",
+      "hash": "06fb7ff64df2de4302bb19c51cb603e21c0bd266b6e73555eff05dfcb6e7b1e1",
+      "ledger": 6369548,
+      "expected": "success",
+      "successful": true,
+      "note": "CreateClaimableBalance with absolute-time predicates",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/06fb7ff64df2de4302bb19c51cb603e21c0bd266b6e73555eff05dfcb6e7b1e1"
+    },
+    {
+      "id": "B2",
+      "title": "Client tries to refund EARLY: refused by the protocol",
+      "hash": "d62ce82bca3cbeec95d33b4d11e42e7f1460b8bf132790442f9766ee455b6f31",
+      "ledger": 6369549,
+      "expected": "rejected-on-chain",
+      "successful": false,
+      "note": "Protocol refused it: tx_failed,op_cannot_claim",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/d62ce82bca3cbeec95d33b4d11e42e7f1460b8bf132790442f9766ee455b6f31"
+    },
+    {
+      "id": "B3",
+      "title": "Freelancer tries to claim LATE: refused by the protocol",
+      "hash": "19bd87e914360bf8bf5bfd2eba40a783c72f0ff21e2044f9e59910405afde801",
+      "ledger": 6369558,
+      "expected": "rejected-on-chain",
+      "successful": false,
+      "note": "Protocol refused it: tx_failed,op_cannot_claim",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/19bd87e914360bf8bf5bfd2eba40a783c72f0ff21e2044f9e59910405afde801"
+    },
+    {
+      "id": "B4",
+      "title": "Client refunds the 100 XLM after the deadline",
+      "hash": "4fedb9b3315c2a22c086af146371015552aaf3a4b0db275ec856856f54eb0541",
+      "ledger": 6369559,
+      "expected": "success",
+      "successful": true,
+      "note": "ClaimClaimableBalance by the client once predicateNot(before deadline) is true",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/4fedb9b3315c2a22c086af146371015552aaf3a4b0db275ec856856f54eb0541"
+    },
+    {
+      "id": "C1",
+      "title": "Atomic vault setup: sponsored account, 2-of-3 signers, master key revoked, funded with 1234.5678901 XLM",
+      "hash": "ae6223add173976791469f4e4eee9de50c3da170a610c48e45fc65a93e2ba77b",
+      "ledger": 6369560,
+      "expected": "success",
+      "successful": true,
+      "note": "BeginSponsoring + CreateAccount(0) + 3x SetOptions(signer) + SetOptions(master 0, thresholds 2) + EndSponsoring + Payment",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/ae6223add173976791469f4e4eee9de50c3da170a610c48e45fc65a93e2ba77b"
+    },
+    {
+      "id": "C3",
+      "title": "Atomic split payout 85/10/5 approved by client + arbiter (2-of-3), memo = SHA-256 of deliverable",
+      "hash": "4300ae076101abc272d9443575a2c8852b2e0d300ed55b96f8e7284f2b2bc0c4",
+      "ledger": 6369561,
+      "expected": "success",
+      "successful": true,
+      "note": "3 payments from the vault in ONE transaction; vault ends at exactly 0",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/4300ae076101abc272d9443575a2c8852b2e0d300ed55b96f8e7284f2b2bc0c4"
+    },
+    {
+      "id": "D1",
+      "title": "Client locks 75 XLM in an escrow that stays OPEN (30-day freelancer window)",
+      "hash": "4f4e6c887152adc68da6f0126654c1d0c555e842488fb1481c4267446d50b5fe",
+      "ledger": 6369562,
+      "expected": "success",
+      "successful": true,
+      "note": "Inspect this balance live: the freelancer can claim it now, the client only after the deadline",
+      "explorerUrl": "https://stellar.expert/explorer/testnet/tx/4f4e6c887152adc68da6f0126654c1d0c555e842488fb1481c4267446d50b5fe"
+    }
+  ],
+  "refusedAtSubmit": [
+    {
+      "id": "C2",
+      "title": "Release signed by ONE signer (client only): refused by the protocol",
+      "codes": "tx_failed,op_bad_auth,op_success,op_success",
+      "note": "Rejected by Horizon/core at submission; never included in a ledger"
+    }
+  ]
+}

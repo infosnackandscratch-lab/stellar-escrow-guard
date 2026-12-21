@@ -1,0 +1,7 @@
+NullTrace Labs - sample milestone deliverable
+=============================================
+Project: Landing page redesign, milestone 1 of 1
+Status: delivered, reviewed, approved
+
+The SHA-256 of this exact file is written on-chain as the MEMO_HASH of the
+payout transaction. Change a single byte and verification fails.
