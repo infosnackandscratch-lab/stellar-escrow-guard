@@ -49,7 +49,12 @@ export function buildVaultSetupTx(source: Account, p: VaultParams, opts: BuildOp
   for (const a of [p.client, p.freelancer, p.arbiter, p.vault]) {
     if (!StrKey.isValidEd25519PublicKey(a)) throw new Error(`Invalid account ${a}`);
   }
-  if (new Set([p.client, p.freelancer, p.arbiter]).size !== 3) throw new Error("Client, freelancer and arbiter must be distinct");
+  if (new Set([p.client, p.freelancer, p.arbiter]).size !== 3) {
+    throw new Error("Client, freelancer and arbiter must be distinct");
+  }
+  if (new Set([p.client, p.freelancer, p.arbiter, p.vault]).size !== 4) {
+    throw new Error("Vault account must be distinct from client, freelancer and arbiter");
+  }
   if (source.accountId() !== p.client) throw new Error("Source account must be the client");
 
   const b = new TransactionBuilder(source, { fee: opts.fee ?? "100", networkPassphrase: opts.networkPassphrase })
@@ -81,12 +86,15 @@ export function buildSplitPayoutTx(
   deliverableHash: Buffer,
   opts: BuildOptions & { asset?: AssetSpec },
 ): Transaction {
+  if (!StrKey.isValidEd25519PublicKey(vault)) throw new Error(`Invalid vault account ${vault}`);
   if (deliverableHash.length !== 32) throw new Error("deliverableHash must be 32 bytes (SHA-256)");
   if (payouts.length === 0) throw new Error("No payouts");
   if (payouts.length > 99) throw new Error("A transaction holds at most 100 operations");
   const b = new TransactionBuilder(source, { fee: opts.fee ?? "100", networkPassphrase: opts.networkPassphrase });
   for (const p of payouts) {
-    b.addOperation(Operation.payment({ source: vault, destination: p.account, asset: toAsset(opts.asset), amount: p.amount }));
+    if (!StrKey.isValidEd25519PublicKey(p.account)) throw new Error(`Invalid payout destination ${p.account}`);
+    const normalizedAmount = fromStroops(toStroops(p.amount));
+    b.addOperation(Operation.payment({ source: vault, destination: p.account, asset: toAsset(opts.asset), amount: normalizedAmount }));
   }
   return b.addMemo(Memo.hash(deliverableHash.toString("hex"))).setTimeout(opts.timeoutSeconds ?? 300).build();
 }

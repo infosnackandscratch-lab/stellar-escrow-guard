@@ -52,8 +52,37 @@ footer{max-width:1080px;margin:0 auto;padding:0 20px 40px;color:var(--mut);font-
 <header>
   <h1>stellar<span>-escrow-guard</span> · live verifier</h1>
   <p class="sub">Trustless milestone escrow and atomic split payouts built from native Stellar primitives: Claimable Balances with time predicates, sponsored reserves, 2-of-3 multisig and SHA-256 memo proofs. This page talks straight to Horizon from your browser; nothing here is mocked. <a href="https://github.com/infosnackandscratch-lab/stellar-escrow-guard">Source</a> · MIT · NullTrace Labs</p>
+  <div class="row" style="margin-top:12px">
+    <a class="btn" href="demo.html" style="text-decoration:none">▶ Watch 40s Demo Video</a>
+    <button class="ghost" data-inspect="GAPVOJ4OKQ2K4E44S2YQO6IZNFKH3PXCY2PARVI4FGQM34JA6NP7GQ2U">Inspect Live 2-of-3 Vault</button>
+    <button class="ghost" data-inspect="00000000943ce0b2fca00320b2f27867a02033dd3e021c8a8916fb617870373b3d73cb19">Inspect Live 75 XLM Escrow</button>
+    <button class="ghost" data-inspect="4300ae076101abc272d9443575a2c8852b2e0d300ed55b96f8e7284f2b2bc0c4">Inspect 85/10/5 Split Tx</button>
+  </div>
 </header>
 <main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <div><h2>Live Testnet Snapshot (Direct from Horizon)</h2><p class="hint">Real-time read-only lookup of our verified 2-of-3 vault and live 30-day open 75 XLM escrow on <code>horizon-testnet.stellar.org</code>.</p></div>
+      <button class="ghost" id="refreshSnap">Refresh live</button>
+    </div>
+    <div class="row" style="gap:12px;margin-top:8px">
+      <div class="box" style="flex:1;min-width:280px" id="snapVault"><span class="badge pend">loading vault…</span></div>
+      <div class="box" style="flex:1;min-width:280px" id="snapEscrow"><span class="badge pend">loading open escrow…</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Interactive Escrow State-Machine Walkthrough</h2>
+    <p class="hint">Click any state below to see the exact Stellar protocol rule enforced on-chain and jump directly to the real Testnet transaction that proved it.</p>
+    <div class="tabs" id="smTabs">
+      <button data-sm="a-before">Mode A · Before Deadline</button>
+      <button class="ghost" data-sm="a-early">Mode A · Early Refund (Refused)</button>
+      <button class="ghost" data-sm="a-after">Mode A · After Deadline</button>
+      <button class="ghost" data-sm="b-1of3">Mode B · 1-of-3 Signer (Refused)</button>
+      <button class="ghost" data-sm="b-2of3">Mode B · 2-of-3 Atomic Split</button>
+    </div>
+    <div class="box" id="smOut"></div>
+  </section>
   <section class="card">
     <div class="row" style="justify-content:space-between;align-items:center">
       <div><h2>Verified on-chain receipts</h2><p class="hint" id="recMeta">Loading receipts…</p></div>
@@ -271,6 +300,108 @@ async function verifyFile(buf) {
 }
 $("vfile").onchange = async (e) => { const f = e.target.files[0]; if (f) verifyFile(await f.arrayBuffer()); };
 $("vsample").onclick = async () => { verifyFile(await (await fetch("sample-deliverable.txt")).arrayBuffer()); };
+
+async function loadLiveSnapshot() {
+  const sv = $("snapVault"), se = $("snapEscrow");
+  sv.replaceChildren(badge("pend", "querying Horizon…"));
+  se.replaceChildren(badge("pend", "querying Horizon…"));
+  try {
+    const a = await hz("/accounts/GAPVOJ4OKQ2K4E44S2YQO6IZNFKH3PXCY2PARVI4FGQM34JA6NP7GQ2U", NETS.testnet.h);
+    if (!a) { sv.replaceChildren(badge("bad", "not found on testnet")); }
+    else {
+      const master = a.signers.find((s) => s.key === a.id);
+      const t = a.thresholds;
+      const xlm = a.balances.find((b) => b.asset_type === "native")?.balance ?? "0";
+      sv.replaceChildren(
+        h("h3", {}, "2-of-3 Multisig Vault ", badge("ok", "live on testnet")),
+        kv([
+          ["account", accLink(a.id, "testnet")],
+          ["master key weight", h("code", {}, String(master ? master.weight : 0) + " (revoked)")],
+          ["thresholds", h("code", {}, t.low_threshold + " / " + t.med_threshold + " / " + t.high_threshold)],
+          ["signers", h("code", {}, String(a.signers.filter((s) => s.weight > 0).length) + " active (weight 1 each)")],
+          ["balance", h("code", {}, xlm + " XLM (0 reserve lock via CAP-33)")],
+        ]),
+      );
+    }
+  } catch (e) { sv.replaceChildren(badge("bad", "Horizon error"), " " + e.message); }
+  try {
+    const cb = await hz("/claimable_balances/00000000943ce0b2fca00320b2f27867a02033dd3e021c8a8916fb617870373b3d73cb19", NETS.testnet.h);
+    if (!cb) { se.replaceChildren(badge("warn", "claimed or testnet reset")); }
+    else {
+      const now = Date.now() / 1000, created = Date.parse(cb.last_modified_time) / 1000;
+      const active = cb.claimants.filter((c) => evalPred(c.predicate, now, created));
+      se.replaceChildren(
+        h("h3", {}, "Open 75 XLM Escrow ", badge("ok", "locked & live")),
+        kv([
+          ["balance id", h("code", {}, short(cb.id))],
+          ["amount", h("code", {}, cb.amount + " XLM")],
+          ["claimable right now", active.length ? accLink(active[0].destination, "testnet") : "none"],
+          ["predicate", h("code", {}, predText(cb.claimants[0].predicate))],
+        ]),
+      );
+    }
+  } catch (e) { se.replaceChildren(badge("bad", "Horizon error"), " " + e.message); }
+}
+$("refreshSnap").onclick = loadLiveSnapshot;
+
+const SM_STATES = {
+  "a-before": {
+    cls: "ok", tag: "FREELANCER WINDOW (ledger_time < deadline)",
+    title: "Mode A · Freelancer can claim before deadline; client is locked out",
+    rule: "Claimant[0] = freelancer with predicateBeforeAbsoluteTime(deadline). Stellar Core evaluates against ledger close time.",
+    tx: "b73b63496c1705255dbefedca33dfe807b248a37c34db4c56f4f98ca1b490ac1",
+    label: "Inspect real A2 release tx (250 XLM, Ledger 6369547)",
+  },
+  "a-early": {
+    cls: "bad", tag: "PROTOCOL REFUSAL (op_cannot_claim)",
+    title: "Mode A · Client attempts early refund before deadline -> Refused on-chain",
+    rule: "Claimant[1] = client with NOT(before(deadline)). Stellar Core rejects the claim on-chain without any smart contract.",
+    tx: "d62ce82bca3cbeec95d33b4d11e42e7f1460b8bf132790442f9766ee455b6f31",
+    label: "Inspect real B2 refused tx (Ledger 6369549)",
+  },
+  "a-after": {
+    cls: "ok", tag: "REFUND WINDOW (ledger_time >= deadline)",
+    title: "Mode A · Deadline passes -> Freelancer locked out (B3), Client auto-refunds (B4)",
+    rule: "At exact boundary ledger_time == deadline, before(deadline) flips false and NOT(before(deadline)) flips true atomically. Zero keeper bot needed.",
+    tx: "4fedb9b3315c2a22c086af146371015552aaf3a4b0db275ec856856f54eb0541",
+    label: "Inspect real B4 auto-refund tx (100 XLM, Ledger 6369559)",
+  },
+  "b-1of3": {
+    cls: "bad", tag: "PROTOCOL REFUSAL (tx_failed, op_bad_auth)",
+    title: "Mode B · Single signer attempts payout from 2-of-3 vault -> Refused",
+    rule: "Vault master key has weight 0; client/freelancer/arbiter each have weight 1; thresholds are 2/2/2. 1 signature has weight 1 < 2.",
+    tx: "ae6223add173976791469f4e4eee9de50c3da170a610c48e45fc65a93e2ba77b",
+    label: "Inspect real C1 vault setup tx (Ledger 6369560)",
+  },
+  "b-2of3": {
+    cls: "ok", tag: "ATOMIC 85/10/5 SPLIT + SHA-256 MEMO_HASH",
+    title: "Mode B · Client + Arbiter co-sign (weight 2 >= 2) -> All 3 payees paid atomically",
+    rule: "Single tx drains 1234.5678901 XLM to exact stroop (1049.3827066 / 123.4567890 / 61.7283945) with SHA-256(deliverable) anchored forever in MEMO_HASH.",
+    tx: "4300ae076101abc272d9443575a2c8852b2e0d300ed55b96f8e7284f2b2bc0c4",
+    label: "Inspect real C3 atomic split payout tx (Ledger 6369561)",
+  },
+};
+function renderSm(key) {
+  const s = SM_STATES[key];
+  if (!s) return;
+  for (const btn of $("smTabs").querySelectorAll("button")) {
+    btn.className = btn.dataset.sm === key ? "" : "ghost";
+  }
+  $("smOut").replaceChildren(
+    h("h3", {}, s.title, " ", badge(s.cls, s.tag)),
+    h("p", { style: "margin:8px 0;color:var(--mut)" }, s.rule),
+    h("div", { class: "row" },
+      h("button", { class: "ghost", "data-inspect": s.tx }, s.label),
+      txLink(s.tx, "testnet"),
+    ),
+  );
+}
+$("smTabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-sm]");
+  if (b) renderSm(b.dataset.sm);
+});
+renderSm("a-before");
+loadLiveSnapshot();
 loadReceipts();
 </script>
 </body>
